@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Truck Management System</title>
+    <title>Truck Management System - Live Demo</title>
     <style>
         /* Global Styles */
         * {
@@ -321,6 +321,102 @@
             font-weight: 500;
         }
 
+        .branch-performance-section {
+            margin-bottom: 40px;
+        }
+
+        .branch-performance-section h3 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .branches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .branch-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .branch-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .branch-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .branch-header h4 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+
+        .branch-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .branch-status.profitable {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .branch-status.loss {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .branch-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .metric.net-profit {
+            grid-column: 1 / -1;
+            border-top: 2px solid #f0f0f0;
+            padding-top: 15px;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
         .truck-performance-section {
             margin-bottom: 40px;
         }
@@ -389,32 +485,6 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 15px;
-        }
-
-        .metric {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 0;
-        }
-
-        .metric.net-profit {
-            grid-column: 1 / -1;
-            border-top: 2px solid #f0f0f0;
-            padding-top: 15px;
-            margin-top: 10px;
-            font-weight: 600;
-        }
-
-        .metric-label {
-            font-size: 0.9rem;
-            color: #666;
-            font-weight: 500;
-        }
-
-        .metric-value {
-            font-size: 0.95rem;
-            font-weight: 600;
         }
 
         /* Monthly Expenses Styles */
@@ -523,7 +593,7 @@
 
         .filter-row {
             display: grid;
-            grid-template-columns: 1fr 2fr auto;
+            grid-template-columns: 1fr 1fr 2fr auto;
             gap: 20px;
             align-items: end;
         }
@@ -541,6 +611,7 @@
         }
 
         .truck-select,
+        .branch-select,
         .search-input {
             padding: 12px 16px;
             border: 2px solid #e1e5e9;
@@ -551,6 +622,7 @@
         }
 
         .truck-select:focus,
+        .branch-select:focus,
         .search-input:focus {
             outline: none;
             border-color: #667eea;
@@ -823,6 +895,14 @@
                         </div>
                         
                         <div class="stat-card">
+                            <div class="stat-icon">🏢</div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="total-branches">0</div>
+                                <div class="stat-label">Total Branches</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
                             <div class="stat-icon">📊</div>
                             <div class="stat-content">
                                 <div class="stat-value" id="total-trips">0</div>
@@ -872,6 +952,13 @@
                     </div>
                 </div>
 
+                <!-- Branch Performance -->
+                <div class="branch-performance-section" id="branch-performance" style="display: none;">
+                    <h3>Branch Performance</h3>
+                    <div class="branches-grid" id="branches-grid">
+                    </div>
+                </div>
+
                 <!-- Individual Truck Performance -->
                 <div class="truck-performance-section" id="truck-performance" style="display: none;">
                     <h3>Individual Truck Performance</h3>
@@ -888,6 +975,7 @@
                                 <tr>
                                     <th>Truck #</th>
                                     <th>Driver</th>
+                                    <th>Branch</th>
                                     <th>Date</th>
                                     <th>Location</th>
                                     <th>KM</th>
@@ -934,6 +1022,13 @@
 
                     <div class="form-row">
                         <div class="form-group">
+                            <label for="branch">Branch *</label>
+                            <input type="text" id="branch" name="branch" placeholder="e.g., Mumbai Branch" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
                             <label for="date">Trip Date *</label>
                             <input type="date" id="date" name="date" required>
                         </div>
@@ -957,18 +1052,6 @@
                             <div class="form-group">
                                 <label for="fuelCost">Fuel Cost (₹) *</label>
                                 <input type="number" id="fuelCost" name="fuelCost" placeholder="0" min="0" step="0.01" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="driverSalary">Driver Salary (₹) *</label>
-                                <input type="number" id="driverSalary" name="driverSalary" placeholder="0" min="0" step="0.01" required>
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="maintenanceCost">Maintenance Cost (₹) *</label>
-                                <input type="number" id="maintenanceCost" name="maintenanceCost" placeholder="0" min="0" step="0.01" required>
                             </div>
 
                             <div class="form-group">
@@ -1123,8 +1206,15 @@
                         </div>
 
                         <div class="filter-group">
+                            <label for="branchSelect">Select Branch:</label>
+                            <select id="branchSelect" onchange="filterByBranch()">
+                                <option value="">All Branches</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
                             <label for="searchInput">Search:</label>
-                            <input type="text" id="searchInput" placeholder="Search by truck number, driver name, or date" oninput="searchTrucks()">
+                            <input type="text" id="searchInput" placeholder="Search by truck number, driver name, branch, or location" oninput="searchTrucks()">
                         </div>
 
                         <button onclick="clearFilters()" class="clear-btn">Clear Filters</button>
@@ -1173,12 +1263,11 @@
                             <tr>
                                 <th>Truck #</th>
                                 <th>Driver</th>
+                                <th>Branch</th>
                                 <th>Date</th>
                                 <th>Location</th>
                                 <th>KM</th>
                                 <th>Fuel Cost</th>
-                                <th>Driver Salary</th>
-                                <th>Maintenance</th>
                                 <th>Other Expenses</th>
                                 <th>Total Cost</th>
                                 <th>Revenue</th>
@@ -1242,7 +1331,7 @@
             document.getElementById('year').value = now.getFullYear();
             
             // Add event listeners for real-time calculations
-            const inputs = ['fuelCost', 'driverSalary', 'maintenanceCost', 'otherExpenses', 'totalRevenue'];
+            const inputs = ['fuelCost', 'otherExpenses', 'totalRevenue'];
             inputs.forEach(inputId => {
                 document.getElementById(inputId).addEventListener('input', updateCalculations);
             });
@@ -1253,8 +1342,9 @@
                 document.getElementById(inputId).addEventListener('input', updateMonthlyCalculations);
             });
             
-            // Load truck numbers for dropdowns
+            // Load truck numbers and branches for dropdowns
             loadTruckNumbers();
+            loadBranches();
             
             // Display data
             displayTrucks();
@@ -1295,12 +1385,10 @@
         // Update calculations in real-time
         function updateCalculations() {
             const fuelCost = parseFloat(document.getElementById('fuelCost').value) || 0;
-            const driverSalary = parseFloat(document.getElementById('driverSalary').value) || 0;
-            const maintenanceCost = parseFloat(document.getElementById('maintenanceCost').value) || 0;
             const otherExpenses = parseFloat(document.getElementById('otherExpenses').value) || 0;
             const totalRevenue = parseFloat(document.getElementById('totalRevenue').value) || 0;
             
-            const totalCost = fuelCost + driverSalary + maintenanceCost + otherExpenses;
+            const totalCost = fuelCost + otherExpenses;
             const profit = totalRevenue - totalCost;
             
             document.getElementById('total-cost-calc').textContent = '₹' + totalCost.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1330,18 +1418,17 @@
                 id: Date.now().toString(36) + Math.random().toString(36).substr(2),
                 truckNumber: formData.get('truckNumber').trim(),
                 driverName: formData.get('driverName').trim(),
+                branch: formData.get('branch').trim(),
                 date: formData.get('date'),
                 location: formData.get('location').trim(),
                 kilometers: parseFloat(formData.get('kilometers')),
                 fuelCost: parseFloat(formData.get('fuelCost')),
-                driverSalary: parseFloat(formData.get('driverSalary')),
-                maintenanceCost: parseFloat(formData.get('maintenanceCost')),
                 otherExpenses: parseFloat(formData.get('otherExpenses')),
                 totalRevenue: parseFloat(formData.get('totalRevenue'))
             };
             
             // Calculate totals
-            truckData.totalCost = truckData.fuelCost + truckData.driverSalary + truckData.maintenanceCost + truckData.otherExpenses;
+            truckData.totalCost = truckData.fuelCost + truckData.otherExpenses;
             truckData.profit = truckData.totalRevenue - truckData.totalCost;
             
             // Add to trucks array
@@ -1362,8 +1449,9 @@
             document.getElementById('date').value = new Date().toISOString().split('T')[0];
             updateCalculations();
             
-            // Update truck numbers dropdown
+            // Update dropdowns
             loadTruckNumbers();
+            loadBranches();
         }
 
         // Add monthly expense
@@ -1431,6 +1519,21 @@
             });
         }
 
+        // Load branches for dropdown
+        function loadBranches() {
+            const branches = [...new Set(trucks.map(truck => truck.branch))].sort();
+            const select = document.getElementById('branchSelect');
+            
+            select.innerHTML = '<option value="">All Branches</option>';
+            
+            branches.forEach(branch => {
+                const option = document.createElement('option');
+                option.value = branch;
+                option.textContent = branch;
+                select.appendChild(option);
+            });
+        }
+
         // Display trucks
         function displayTrucks() {
             const tbody = document.getElementById('trucks-tbody');
@@ -1455,12 +1558,11 @@
                 row.innerHTML = `
                     <td class="truck-number">${truck.truckNumber}</td>
                     <td>${truck.driverName}</td>
+                    <td>${truck.branch}</td>
                     <td>${new Date(truck.date).toLocaleDateString()}</td>
                     <td>${truck.location}</td>
                     <td>${truck.kilometers.toLocaleString()}</td>
                     <td>₹${truck.fuelCost.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                    <td>₹${truck.driverSalary.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                    <td>₹${truck.maintenanceCost.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                     <td>₹${truck.otherExpenses.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                     <td class="cost">₹${truck.totalCost.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                     <td class="revenue">₹${truck.totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
@@ -1516,6 +1618,7 @@
         // Update dashboard
         function updateDashboard() {
             const truckNumbers = [...new Set(trucks.map(truck => truck.truckNumber))];
+            const branches = [...new Set(trucks.map(truck => truck.branch))];
             const totalTrips = trucks.length;
             const totalKilometers = trucks.reduce((sum, truck) => sum + truck.kilometers, 0);
             const totalRevenue = trucks.reduce((sum, truck) => sum + truck.totalRevenue, 0);
@@ -1526,6 +1629,7 @@
             
             // Update overall stats
             document.getElementById('total-trucks').textContent = truckNumbers.length;
+            document.getElementById('total-branches').textContent = branches.length;
             document.getElementById('total-trips').textContent = totalTrips;
             document.getElementById('total-km').textContent = totalKilometers.toLocaleString();
             document.getElementById('total-revenue').textContent = '₹' + totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1539,12 +1643,17 @@
             // Show/hide sections based on data
             if (trucks.length === 0) {
                 document.getElementById('no-data-dashboard').style.display = 'block';
+                document.getElementById('branch-performance').style.display = 'none';
                 document.getElementById('truck-performance').style.display = 'none';
                 document.getElementById('recent-trips').style.display = 'none';
             } else {
                 document.getElementById('no-data-dashboard').style.display = 'none';
+                document.getElementById('branch-performance').style.display = 'block';
                 document.getElementById('truck-performance').style.display = 'block';
                 document.getElementById('recent-trips').style.display = 'block';
+                
+                // Update branch performance cards
+                updateBranchPerformanceCards();
                 
                 // Update truck performance cards
                 updateTruckPerformanceCards();
@@ -1552,6 +1661,66 @@
                 // Update recent trips
                 updateRecentTrips();
             }
+        }
+
+        // Update branch performance cards
+        function updateBranchPerformanceCards() {
+            const branchesGrid = document.getElementById('branches-grid');
+            const branches = [...new Set(trucks.map(truck => truck.branch))];
+            
+            branchesGrid.innerHTML = '';
+            branches.forEach(branch => {
+                const branchTrucks = trucks.filter(truck => truck.branch === branch);
+                const totalTrucks = [...new Set(branchTrucks.map(truck => truck.truckNumber))].length;
+                const totalTrips = branchTrucks.length;
+                const totalKilometers = branchTrucks.reduce((sum, truck) => sum + truck.kilometers, 0);
+                const totalRevenue = branchTrucks.reduce((sum, truck) => sum + truck.totalRevenue, 0);
+                const totalCost = branchTrucks.reduce((sum, truck) => sum + truck.totalCost, 0);
+                const totalProfit = branchTrucks.reduce((sum, truck) => sum + truck.profit, 0);
+                const averageProfitPerKm = totalKilometers > 0 ? totalProfit / totalKilometers : 0;
+                
+                const card = document.createElement('div');
+                card.className = 'branch-card';
+                card.innerHTML = `
+                    <div class="branch-header">
+                        <h4>${branch}</h4>
+                        <div class="branch-status ${totalProfit >= 0 ? 'profitable' : 'loss'}">
+                            ${totalProfit >= 0 ? 'Profitable' : 'Loss'}
+                        </div>
+                    </div>
+                    <div class="branch-metrics">
+                        <div class="metric">
+                            <span class="metric-label">Trucks:</span>
+                            <span class="metric-value">${totalTrucks}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Trips:</span>
+                            <span class="metric-value">${totalTrips}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">KM:</span>
+                            <span class="metric-value">${totalKilometers.toLocaleString()}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Revenue:</span>
+                            <span class="metric-value revenue">₹${totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Cost:</span>
+                            <span class="metric-value cost">₹${totalCost.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Profit:</span>
+                            <span class="metric-value ${totalProfit >= 0 ? 'profit' : 'loss'}">₹${totalProfit.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Avg Profit/KM:</span>
+                            <span class="metric-value ${averageProfitPerKm >= 0 ? 'profit' : 'loss'}">₹${averageProfitPerKm.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                    </div>
+                `;
+                branchesGrid.appendChild(card);
+            });
         }
 
         // Update truck performance cards
@@ -1631,6 +1800,7 @@
                 row.innerHTML = `
                     <td class="truck-number">${truck.truckNumber}</td>
                     <td>${truck.driverName}</td>
+                    <td>${truck.branch}</td>
                     <td>${new Date(truck.date).toLocaleDateString()}</td>
                     <td>${truck.location}</td>
                     <td>${truck.kilometers.toLocaleString()}</td>
@@ -1663,20 +1833,28 @@
         // Filter by truck
         function filterByTruck() {
             const selectedTruck = document.getElementById('truckSelect').value;
+            const selectedBranch = document.getElementById('branchSelect').value;
             const searchTerm = document.getElementById('searchInput').value.toLowerCase();
             
             filteredTrucks = trucks.filter(truck => {
                 const matchesTruck = !selectedTruck || truck.truckNumber === selectedTruck;
+                const matchesBranch = !selectedBranch || truck.branch === selectedBranch;
                 const matchesSearch = !searchTerm || 
                     truck.truckNumber.toLowerCase().includes(searchTerm) ||
                     truck.driverName.toLowerCase().includes(searchTerm) ||
+                    truck.branch.toLowerCase().includes(searchTerm) ||
                     truck.location.toLowerCase().includes(searchTerm) ||
                     truck.date.includes(searchTerm);
-                return matchesTruck && matchesSearch;
+                return matchesTruck && matchesBranch && matchesSearch;
             });
             
             displayTrucks();
             updateTruckSummary(selectedTruck);
+        }
+
+        // Filter by branch
+        function filterByBranch() {
+            filterByTruck();
         }
 
         // Search trucks
@@ -1687,6 +1865,7 @@
         // Clear filters
         function clearFilters() {
             document.getElementById('truckSelect').value = '';
+            document.getElementById('branchSelect').value = '';
             document.getElementById('searchInput').value = '';
             filteredTrucks = [...trucks];
             displayTrucks();
@@ -1736,6 +1915,7 @@
                 trucks = trucks.filter(truck => truck.id !== id);
                 localStorage.setItem('truck-management-data', JSON.stringify(trucks));
                 loadTruckNumbers();
+                loadBranches();
                 filterByTruck();
                 updateDashboard();
             }
